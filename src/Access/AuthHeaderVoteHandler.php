@@ -23,7 +23,7 @@ readonly class AuthHeaderVoteHandler
     #[EventListener]
     public function handleRequest(AuthHeaderVote $authVote): void
     {
-        $authHeader = $authVote->request->headers['Authorization'] ?? null;
+        $authHeader = $this->findHeader($authVote->request->headers, 'Authorization');
 
         if ($authHeader === null) {
             // No Authorization header - this handler abstains rather than
@@ -51,6 +51,19 @@ readonly class AuthHeaderVoteHandler
         }
 
         $authVote->allowedAccess = AllowedAccess::Allowed;
+    }
+
+    // Header names are case-insensitive, and over HTTP/2 they always arrive in lower
+    // case, so getallheaders() may well return "authorization".
+    private function findHeader(array $headers, string $name): string|null
+    {
+        foreach ($headers as $headerName => $value) {
+            if (strcasecmp((string) $headerName, $name) === 0) {
+                return $value;
+            }
+        }
+
+        return null;
     }
 
     private function disallow(AuthHeaderVote $authVote): void
