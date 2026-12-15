@@ -14,7 +14,7 @@
   "type": "library",
   "require": {
     "ext-fileinfo": "*",
-    "morphp/medas-core": "^4",
+    "morphp/medas-core": "^4|^5",
     "morphp/medas-files": "^3",
     "morphp/medas-http-client": "^3.4"
   },
